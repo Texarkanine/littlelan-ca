@@ -70,14 +70,19 @@ Give the `.pem` file for `${CANAME}` to all clients that will attempt to connect
 
 ### Regenerating Certificates
 
-If a certificate expires or you otherwise need to reissue it,
+To renew an existing certificate from its `.csr` and `.ext`, point `renew` at the directory holding the current `.crt`, `.csr`, and `.ext`:
 
-1. delete the existing cert
-   `rm sites/littlelan-my-recipient.crt`
-2. explicitly `make` the cert:
-   `make CANAME=littlelan sites/littlelan-my-recipient.crt`
+```
+make renew DIR=sites SITE=my-recipient
+```
 
-The above will re-use the existing `.key` and `.ext` for `my-recipient`.
+If the directory holds only one recipient's certificate (either with `littlelan-ca`'s filenames or a shared basename like `my-recipient.crt`, `my-recipient.csr`, `my-recipient.ext`), `SITE` can be omitted:
+
+```
+make renew DIR=/path/to/my-recipient
+```
+
+This prompts only for the CA key passphrase, renames the previous certificate to `<cert>.retired-YYYY-MM-DD`, and writes the newly signed certificate in its place. If the retired filename already exists or signing fails, the existing certificate is left untouched.
 
 ## Working with Multiple CAs
 
