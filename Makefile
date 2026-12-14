@@ -4,6 +4,7 @@
 CANAME ?= littlelan
 CADIR ?= authorities
 SITEDIR ?= sites
+CERT_DAYS := 825
 
 # Generate config.mk from template if it doesn't exist
 config.mk: | config.mk.template
@@ -27,6 +28,11 @@ test-ca-passphrase:
 	@echo "Testing passphrase for $(CADIR)/$(CANAME)CA.key..."
 	@openssl rsa -check -noout -in "$(CADIR)/$(CANAME)CA.key" && echo "Passphrase is correct!"
 
+# Renew an existing certificate from its request and ext file
+.PHONY: renew
+renew:
+	@CANAME="$(CANAME)" CADIR="$(CADIR)" CERT_DAYS="$(CERT_DAYS)" DIR="$(DIR)" SITE="$(SITE)" ./renew_cert.sh
+
 TARGET := $(firstword $(MAKECMDGOALS))
 DOMAIN := $(subst $(CANAME)-,,$(basename $(notdir $(TARGET))))
 .PRECIOUS: $(SITEDIR)/$(DOMAIN).key $(SITEDIR)/$(CANAME)-$(DOMAIN).csr $(SITEDIR)/$(DOMAIN).ext $(CADIR)/%CA.key $(CADIR)/%CA.pem
@@ -44,7 +50,7 @@ $(CADIR)/%CA.pem: $(CADIR)/%CA.key
 	openssl req -x509 -new -nodes -key "$<" -sha256 -days 1825 -out "$@"
 
 $(SITEDIR)/$(CANAME)-%.crt: $(SITEDIR)/$(CANAME)-%.csr $(SITEDIR)/%.ext | $(CADIR)/$(CANAME)CA.pem $(CADIR)/$(CANAME)CA.key
-	openssl x509 -req -days 825 -sha256 -CAcreateserial \
+	openssl x509 -req -days $(CERT_DAYS) -sha256 -CAcreateserial \
 		-CA "$(CADIR)/$(CANAME)CA.pem" \
 		-CAkey "$(CADIR)/$(CANAME)CA.key" \
 		-in "$(SITEDIR)/$(CANAME)-$*.csr" \

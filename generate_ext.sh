@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 
 # Exit on any error
 set -e
@@ -22,7 +22,7 @@ trap 'rm -f "$temp_file"' EXIT
 
 # Get domain names
 echo "Enter domain names (one per line, press Ctrl+D when done):" >&2
-while read -r line; do
+while read -er line; do
     # Skip empty lines
     [ -z "$line" ] && continue
     echo "$line" >> "$temp_file"
@@ -32,7 +32,7 @@ domains=$(cat "$temp_file")
 
 # Get IP addresses
 echo "Enter IP addresses (one per line, press Ctrl+D when done):" >&2
-while read -r line; do
+while read -er line; do
     # Skip empty lines
     [ -z "$line" ] && continue
     # Validate IP address format (basic check)
@@ -52,7 +52,7 @@ fi
 
 # Create a temporary file for the output
 output_temp=$(mktemp)
-trap 'rm -f "$output_temp"' EXIT
+trap 'rm -f "$temp_file" "$output_temp"' EXIT
 
 # Copy the template to the output file
 cp "$template_file" "$output_temp"
